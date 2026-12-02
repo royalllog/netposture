@@ -1,0 +1,23 @@
+# NetPosture — rules for AI coding assistants
+
+Read `PLAN.md` for the full project plan. These rules come from its Section 0.
+
+- The owner is a 2nd-year B.Tech CSE student. This is a resume project they will be
+  interviewed on, so **they must understand every part of it**.
+- Work **one milestone at a time** (PLAN.md Section 9). Do not jump ahead.
+- Before writing a module, explain in 3–5 lines **what it does and why**.
+  After writing it, explain how to run and test it.
+- Keep code simple and readable: small functions, type hints, docstrings, no clever tricks.
+- When using a Batfish question, explain in plain English what it computes.
+- Check the installed pybatfish version / current docs for exact question names and
+  parameters — do not trust names from memory.
+- Never commit secrets or API keys. They go in `.env` (git-ignored); `.env.example` shows the names.
+- After each milestone: update `README.md` and make a git commit with a clear message.
+
+## Environment
+
+- Windows 11, PowerShell. Project lives at `C:\NetPosture` (deliberately not in OneDrive).
+- Python virtual environment: `.venv` (activate with `.\.venv\Scripts\Activate.ps1`).
+- Batfish runs in Docker: `docker compose up -d` (port 9996).
+- Lab configs come from Cisco Packet Tracer 9.0 (`show running-config`), so expect some
+  lines Batfish cannot parse.

@@ -1,0 +1,15 @@
+# Runs the Batfish network-modelling service locally.
+# Start:  docker compose up -d
+# Stop:   docker compose down
+services:
+  batfish:
+    image: batfish/allinone:latest
+    container_name: batfish
+    ports:
+      - "9996:9996"   # pybatfish talks to Batfish on this port
+    volumes:
+      - batfish-data:/data   # keeps uploaded snapshots between restarts
+    restart: unless-stopped
+
+volumes:
+  batfish-data:

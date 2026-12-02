@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Tests / tooling
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secrets — never commit
+.env
+
+# Generated reports
+reports/
+*.html.out
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Packet Tracer saves the binary .pkt next to configs sometimes; keep them out unless intended
+*.pkt.bak

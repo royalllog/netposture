@@ -1,0 +1,3 @@
+# Store text files with LF line endings in git (CI runs on Linux).
+* text=auto eol=lf
+*.pkt binary

@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netposture"
+version = "0.1.0"
+description = "Pre-deployment security posture analysis for Cisco network configs, built on Batfish."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pybatfish",        # client for the Batfish modelling engine
+    "ciscoconfparse2",  # parses Cisco configs for hardening checks
+    "pydantic>=2",      # validates policy.yaml
+    "pyyaml",           # reads policy.yaml
+    "typer",            # command-line interface
+    "rich",             # coloured tables in the terminal
+    "jinja2",           # HTML report template
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+# Creates the `netposture` command, which runs the `app` object in netposture/cli.py
+netposture = "netposture.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["netposture*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
