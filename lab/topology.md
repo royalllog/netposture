@@ -104,6 +104,9 @@ Native VLAN on every trunk is **999** (an unused VLAN), not VLAN 1.
 - EDGE has `ip route 0.0.0.0 0.0.0.0 203.0.113.1` and `default-information originate` in OSPF,
   so every router learns the default route.
 - ISP has **no** routes to 10.0.0.0/8. Like the real internet, it can only reach our public IPs.
+- ISP has `ip route 203.0.113.5 255.255.255.255 203.0.113.2`, which sends traffic for the web server's public
+  address to EDGE. Without it, the ISP treats .5 as a host directly on the /29 link, and Batfish never
+  sends the packet to EDGE (a real router would answer ARP for its NAT address, but Batfish doesn't model that).
 
 ## 5. Security policy (the intent `policy.yaml` will describe)
 
@@ -208,7 +211,25 @@ Plus:
   `switchport mode access`.
 - **No SNMP** in the baseline (bug B14 adds `snmp-server community public`).
 
-## 7. Exporting configs
+## 7. Building the lab from the baseline configs
+
+The 9 files in `lab/baseline/configs/` were written from this document and checked with Batfish
+(every OSPF session up, 10 key flows behaving as in section 5). To build the lab in Packet Tracer from them:
+
+1. Place the devices and cables from section 2. Add the **HWIC-2T** module to CORE, BR1 and BR2
+   with the router **powered off**. Put the **DCE** end of each serial cable on CORE.
+2. On each device: open the **CLI** tab, type `enable` then `configure terminal`, and paste the file
+   **a section at a time** (PT can drop lines if you paste too much at once).
+3. **Change these two lines before pasting.** The files hold a password *hash*, which PT may not
+   accept as input. Type a plain-text password instead:
+   `enable secret <your-password>` and `username admin privilege 15 secret <your-password>`.
+   (The hash in the files is a well-known lab example. Never reuse it on real equipment.)
+4. Run `crypto key generate rsa` (choose 1024 bits). SSH needs a key, and the key never
+   appears in `show running-config`, so it isn't in the files.
+5. Give the PCs and servers static IPs from section 3 (gateway = the `.1` of their subnet).
+6. `aaa new-model` means even the console asks for a login now: use `admin` and your password.
+
+## 8. Exporting configs
 
 For each of the 9 network devices (ISP, EDGE, CORE, HQ-DSW, HQ-ASW, BR1, BR1-SW, BR2, BR2-SW):
 

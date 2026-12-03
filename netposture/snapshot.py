@@ -98,28 +98,31 @@ def get_parse_status(bf: Session) -> list[FileParseStatus]:
 def get_init_issues(bf: Session) -> list[InitIssue]:
     """Ask Batfish for every parse/conversion problem it hit (question: initIssues)."""
     frame = bf.q.initIssues().answer().frame()
-    return [_row_to_issue(row) for _, row in frame.iterrows()]
+    issues: list[InitIssue] = []
+    for _, row in frame.iterrows():
+        issues.extend(_row_to_issues(row))
+    return issues
 
 
-def _row_to_issue(row) -> InitIssue:
-    """Turn one row of the initIssues table into an InitIssue."""
-    file, line = _first_source_line(row["Source_Lines"])
-    return InitIssue(
-        issue_type=row["Type"],
-        details=row["Details"],
-        file=file,
-        line=line,
-        text=row["Line_Text"] or None,
-    )
+def _row_to_issues(row) -> list[InitIssue]:
+    """Turn one row of the initIssues table into one InitIssue per affected file.
 
-
-def _first_source_line(source_lines) -> tuple[str | None, str | None]:
-    """Get (file, line numbers) from Batfish's Source_Lines cell, which may be empty.
-
-    Each entry is a pybatfish ``FileLines`` object with ``filename`` and ``lines``.
+    Batfish groups an identical issue found in several files into a single row whose
+    Source_Lines cell lists every file. Each entry is a pybatfish ``FileLines`` object
+    with ``filename`` and ``lines``. We split them so every file gets its own row.
     """
-    if not source_lines:
-        return None, None
-    first = source_lines[0]
-    lines = ", ".join(str(n) for n in first.lines) if first.lines else None
-    return first.filename, lines
+    source_lines = row["Source_Lines"] or []
+    locations = [
+        (fl.filename, ", ".join(str(n) for n in fl.lines) if fl.lines else None)
+        for fl in source_lines
+    ] or [(None, None)]  # some issues are not tied to a file
+    return [
+        InitIssue(
+            issue_type=row["Type"],
+            details=row["Details"],
+            file=file,
+            line=line,
+            text=row["Line_Text"] or None,
+        )
+        for file, line in locations
+    ]

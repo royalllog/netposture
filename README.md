@@ -50,7 +50,12 @@ pytest
 
 The test network is described in [lab/topology.md](lab/topology.md): 5 routers, 1 layer-3 switch and
 3 access switches, with HQ, two branches, a DMZ, OSPF areas 0 and 1, and NAT to an ISP.
-It is built in Cisco Packet Tracer 9.0, and its configs go in `lab/baseline/configs/`.
+Its 9 device configs are in `lab/baseline/configs/` and can be pasted into Cisco Packet Tracer 9.0.
+
+Baseline scan result: all 9 files load. Batfish skips 5 lines, and none of them affects forwarding:
+`ip default-gateway` on the 3 access switches (Batfish doesn't model a layer-2 switch's own
+management gateway) and `encapsulation dot1Q 999 native` on the 2 branch routers (an unused,
+address-less native-VLAN sub-interface).
 
 ## Project layout
 
