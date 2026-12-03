@@ -6,7 +6,7 @@ write the function in the right module and add it to ALL_CHECKS below.
 
 from collections.abc import Callable
 
-from netposture.checks import acl, health, routing
+from netposture.checks import acl, exposure, hardening, health, routing, segmentation
 from netposture.context import CheckContext
 from netposture.models import Finding, Severity
 
@@ -28,6 +28,15 @@ ALL_CHECKS: list[CheckFunction] = [
     acl.check_overly_permissive,        # ACL-02
     acl.check_wrong_direction,          # ACL-03
     acl.check_edge_deny_logging,        # ACL-04
+    # Segmentation (needs policy.yaml)
+    segmentation.check_must_not_reach,  # SEG-01
+    segmentation.check_must_reach,      # SEG-02
+    # Internet / guest exposure (needs policy.yaml)
+    exposure.check_internal_exposure,   # EXP-01
+    exposure.check_management_exposure, # EXP-02
+    exposure.check_static_nat_exposure, # EXP-03
+    # Device hardening (config text only)
+    hardening.check_hardening,          # HRD-01..15
 ]
 
 

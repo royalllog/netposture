@@ -66,12 +66,15 @@ class NetworkFacts:
             if any(i.network.subnet_of(subnet) for subnet in zone.subnets)
         ]
 
-    def start_location(self, zone: Zone) -> str | None:
-        """Batfish start location for traffic coming *from* this zone."""
+    def zone_sources(self, zone: Zone) -> list[tuple[str, str]]:
+        """Where traffic *from* this zone starts: a list of (Batfish start location, source IPs).
+
+        Each internal gateway is paired with its own subnet only. Testing BR1's gateway with
+        HQ's addresses would be a spoofed packet, which the ACLs rightly drop.
+        """
         if zone.external:
-            return zone.start_location
-        gateways = self.zone_gateways(zone)
-        return ",".join(g.location for g in gateways) or None
+            return [(zone.start_location, ",".join(str(s) for s in zone.subnets))]
+        return [(g.location, str(g.network)) for g in self.zone_gateways(zone)]
 
     def public_ips_for(self, zone: Zone) -> list[IPv4Address]:
         """Outside (public) addresses that static NAT maps onto hosts in this zone."""
