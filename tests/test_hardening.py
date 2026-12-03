@@ -107,7 +107,8 @@ def test_hrd04_hides_the_community_string_in_evidence() -> None:
 
 
 def test_lab_baseline_has_no_hardening_findings() -> None:
-    for device in load_device_configs(LAB / "baseline").values():
+    # Frozen copy of the clean lab, so a config change under review can't break the tool's tests.
+    for device in load_device_configs(Path(__file__).parent / "fixtures" / "lab_baseline").values():
         assert harden_device(device) == [], device.name
 
 

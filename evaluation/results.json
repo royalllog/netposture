@@ -1,0 +1,304 @@
+{
+  "date": "2026-12-03",
+  "netposture_version": "0.1.0",
+  "pybatfish_version": "2026.09.17.3748",
+  "python": "3.13.2",
+  "devices": 9,
+  "hardening_rules": 15,
+  "bugs": 15,
+  "detected": 15,
+  "fully_matched": 14,
+  "baseline_false_positives_high_critical": 0,
+  "baseline_summary": "0 CRITICAL, 0 HIGH, 0 MEDIUM, 0 LOW, 5 INFO",
+  "baseline_scan_seconds": 11.5,
+  "avg_scan_seconds": 11.3,
+  "results": [
+    {
+      "id": "B01",
+      "title": "Edge ACL line shadowed by an earlier broader permit",
+      "expected": [
+        "ACL-01"
+      ],
+      "matched": [
+        "ACL-01"
+      ],
+      "all_new_checks": [
+        "ACL-01",
+        "ACL-04"
+      ],
+      "detected": true,
+      "top_severity": "HIGH",
+      "risk_score": 11,
+      "scan_seconds": 11.8
+    },
+    {
+      "id": "B02",
+      "title": "'permit ip any any' added to the guest ACL",
+      "expected": [
+        "ACL-02",
+        "SEG-01"
+      ],
+      "matched": [
+        "ACL-02",
+        "SEG-01"
+      ],
+      "all_new_checks": [
+        "ACL-01",
+        "ACL-02",
+        "SEG-01"
+      ],
+      "detected": true,
+      "top_severity": "HIGH",
+      "risk_score": 64,
+      "scan_seconds": 11.3
+    },
+    {
+      "id": "B03",
+      "title": "OSPF area mismatch on the BR1 WAN link",
+      "expected": [
+        "RTE-01"
+      ],
+      "matched": [
+        "RTE-01"
+      ],
+      "all_new_checks": [
+        "RTE-01",
+        "SEG-02"
+      ],
+      "detected": true,
+      "top_severity": "HIGH",
+      "risk_score": 20,
+      "scan_seconds": 10.3
+    },
+    {
+      "id": "B04",
+      "title": "OSPF hello/dead timer mismatch on the BR2 WAN link",
+      "expected": [
+        "RTE-01"
+      ],
+      "matched": [
+        "RTE-01"
+      ],
+      "all_new_checks": [
+        "RTE-01",
+        "SEG-02"
+      ],
+      "detected": true,
+      "top_severity": "HIGH",
+      "risk_score": 20,
+      "scan_seconds": 10.2
+    },
+    {
+      "id": "B05",
+      "title": "passive-interface on a transit link",
+      "expected": [
+        "RTE-01",
+        "RTE-02"
+      ],
+      "matched": [
+        "RTE-01",
+        "RTE-02"
+      ],
+      "all_new_checks": [
+        "RTE-01",
+        "RTE-02",
+        "SEG-02"
+      ],
+      "detected": true,
+      "top_severity": "HIGH",
+      "risk_score": 30,
+      "scan_seconds": 10.4
+    },
+    {
+      "id": "B06",
+      "title": "Wrong static route blackholes the servers subnet",
+      "expected": [
+        "RTE-04",
+        "SEG-02"
+      ],
+      "matched": [
+        "RTE-04",
+        "SEG-02"
+      ],
+      "all_new_checks": [
+        "RTE-04",
+        "SEG-02"
+      ],
+      "detected": true,
+      "top_severity": "HIGH",
+      "risk_score": 30,
+      "scan_seconds": 11.8
+    },
+    {
+      "id": "B07",
+      "title": "Duplicate IP address (copy-paste of BR1's loopback)",
+      "expected": [
+        "HLT-03"
+      ],
+      "matched": [
+        "HLT-03"
+      ],
+      "all_new_checks": [
+        "HLT-03"
+      ],
+      "detected": true,
+      "top_severity": "HIGH",
+      "risk_score": 10,
+      "scan_seconds": 11.4
+    },
+    {
+      "id": "B08",
+      "title": "Interface references an ACL that does not exist",
+      "expected": [
+        "HLT-02"
+      ],
+      "matched": [
+        "HLT-02"
+      ],
+      "all_new_checks": [
+        "HLT-02",
+        "HLT-04"
+      ],
+      "detected": true,
+      "top_severity": "HIGH",
+      "risk_score": 11,
+      "scan_seconds": 11.2
+    },
+    {
+      "id": "B09",
+      "title": "Static NAT exposes the finance DB to the internet",
+      "expected": [
+        "EXP-03",
+        "EXP-01",
+        "SEG-01"
+      ],
+      "matched": [
+        "EXP-01",
+        "EXP-03",
+        "SEG-01"
+      ],
+      "all_new_checks": [
+        "EXP-01",
+        "EXP-03",
+        "SEG-01"
+      ],
+      "detected": true,
+      "top_severity": "CRITICAL",
+      "risk_score": 60,
+      "scan_seconds": 11.3
+    },
+    {
+      "id": "B10",
+      "title": "Guest ACL applied in the wrong direction",
+      "expected": [
+        "ACL-03",
+        "SEG-01"
+      ],
+      "matched": [
+        "ACL-03",
+        "SEG-01"
+      ],
+      "all_new_checks": [
+        "ACL-03",
+        "SEG-01"
+      ],
+      "detected": true,
+      "top_severity": "HIGH",
+      "risk_score": 50,
+      "scan_seconds": 11.2
+    },
+    {
+      "id": "B11",
+      "title": "Guest can reach the management subnet",
+      "expected": [
+        "SEG-01",
+        "EXP-02"
+      ],
+      "matched": [
+        "SEG-01"
+      ],
+      "all_new_checks": [
+        "SEG-01"
+      ],
+      "detected": true,
+      "top_severity": "HIGH",
+      "risk_score": 10,
+      "scan_seconds": 11.5
+    },
+    {
+      "id": "B12",
+      "title": "Telnet enabled on VTY lines",
+      "expected": [
+        "HRD-01"
+      ],
+      "matched": [
+        "HRD-01"
+      ],
+      "all_new_checks": [
+        "HRD-01"
+      ],
+      "detected": true,
+      "top_severity": "HIGH",
+      "risk_score": 10,
+      "scan_seconds": 11.6
+    },
+    {
+      "id": "B13",
+      "title": "enable password instead of enable secret, no password encryption",
+      "expected": [
+        "HRD-02",
+        "HRD-03"
+      ],
+      "matched": [
+        "HRD-02",
+        "HRD-03"
+      ],
+      "all_new_checks": [
+        "HRD-02",
+        "HRD-03"
+      ],
+      "detected": true,
+      "top_severity": "HIGH",
+      "risk_score": 14,
+      "scan_seconds": 11.3
+    },
+    {
+      "id": "B14",
+      "title": "SNMP community 'public'",
+      "expected": [
+        "HRD-04"
+      ],
+      "matched": [
+        "HRD-04"
+      ],
+      "all_new_checks": [
+        "HRD-04"
+      ],
+      "detected": true,
+      "top_severity": "CRITICAL",
+      "risk_score": 25,
+      "scan_seconds": 12.6
+    },
+    {
+      "id": "B15",
+      "title": "HTTP server enabled and no remote logging",
+      "expected": [
+        "HRD-08",
+        "HRD-09"
+      ],
+      "matched": [
+        "HRD-08",
+        "HRD-09"
+      ],
+      "all_new_checks": [
+        "EXP-02",
+        "HRD-08",
+        "HRD-09"
+      ],
+      "detected": true,
+      "top_severity": "HIGH",
+      "risk_score": 18,
+      "scan_seconds": 11.9
+    }
+  ]
+}
