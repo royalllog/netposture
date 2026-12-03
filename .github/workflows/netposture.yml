@@ -1,0 +1,98 @@
+# Network as code: every change to the lab configs is scanned before it can be merged.
+# A pull request that introduces a HIGH or CRITICAL finding fails this check.
+name: NetPosture
+
+on:
+  pull_request:
+    paths:
+      - "lab/**"
+      - "netposture/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - ".github/workflows/netposture.yml"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  netposture:
+    runs-on: ubuntu-latest
+    env:
+      COLUMNS: "160"           # wide enough for rich tables in the log
+    services:
+      batfish:                 # the Batfish engine runs next to the job, like `docker compose up`
+        image: batfish/allinone:latest
+        ports:
+          - 9996:9996
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0       # needed to read the target branch's configs for the diff
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install NetPosture
+        run: pip install -e ".[dev]"
+
+      - name: Wait for Batfish to start
+        run: |
+          python - <<'EOF'
+          import time
+          from pybatfish.client.session import Session
+          for attempt in range(60):
+              try:
+                  Session(host="localhost")
+                  print("Batfish is up")
+                  break
+              except Exception:
+                  time.sleep(5)
+          else:
+              raise SystemExit("Batfish did not start within 5 minutes")
+          EOF
+
+      - name: Unit and integration tests
+        run: pytest -q
+
+      - name: Diff against the target branch
+        if: github.event_name == 'pull_request'
+        run: |
+          mkdir -p /tmp/base
+          if git cat-file -e "origin/${{ github.base_ref }}:lab/baseline/configs" 2>/dev/null; then
+            git archive "origin/${{ github.base_ref }}" lab/baseline | tar -x -C /tmp/base
+            netposture diff --current /tmp/base/lab/baseline --proposed lab/baseline \
+              --policy lab/policy.yaml --fail-on none \
+              --html reports/diff.html --json reports/diff.json --markdown reports/1-diff.md
+          else
+            echo "Target branch has no lab/baseline yet; skipping diff."
+          fi
+
+      - name: Scan the configs in this branch
+        id: scan
+        continue-on-error: true   # don't stop here; publish the report first, then fail below
+        run: |
+          netposture scan lab/baseline --fail-on high \
+            --html reports/scan.html --json reports/scan.json --markdown reports/2-scan.md
+
+      - name: Publish job summary
+        if: always()
+        run: cat reports/*.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+
+      - name: Upload HTML/JSON reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: netposture-report
+          path: reports/
+
+      - name: Block the change on HIGH/CRITICAL findings
+        if: steps.scan.outcome == 'failure'
+        run: |
+          echo "::error::NetPosture found HIGH or CRITICAL issues. See the job summary and the netposture-report artifact."
+          exit 1

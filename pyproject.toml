@@ -16,6 +16,7 @@ dependencies = [
     "typer",            # command-line interface
     "rich",             # coloured tables in the terminal
     "jinja2",           # HTML report template
+    "requests",         # optional LLM explanations (--explain)
 ]
 
 [project.optional-dependencies]
@@ -27,6 +28,9 @@ netposture = "netposture.cli:app"
 
 [tool.setuptools.packages.find]
 include = ["netposture*"]
+
+[tool.setuptools.package-data]
+netposture = ["report/templates/*.j2"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

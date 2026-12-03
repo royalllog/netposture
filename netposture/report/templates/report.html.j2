@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetPosture report: {{ result.snapshot_name }}</title>
+<style>
+  :root { --bg:#f7f7f5; --card:#fff; --text:#1d1d1b; --muted:#6b6b66; --line:#e3e2dc;
+          --crit:#b42318; --high:#c4320a; --med:#a15c07; --low:#1f6feb; --info:#6b6b66; --ok:#067647; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#161615; --card:#1f1f1d; --text:#ecebe6; --muted:#a3a29c; --line:#34332f;
+            --crit:#f97066; --high:#fd853a; --med:#fdb022; --low:#79a6ff; --info:#a3a29c; --ok:#47cd89; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; } h2 { font-size: 19px; margin: 36px 0 12px; }
+  .muted { color: var(--muted); }
+  .cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap:12px; margin-top:20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .card .n { font-size:28px; font-weight:650; font-variant-numeric: tabular-nums; }
+  .sev { font-weight:650; font-size:12px; letter-spacing:.04em; }
+  .CRITICAL { color:var(--crit); } .HIGH { color:var(--high); } .MEDIUM { color:var(--med); }
+  .LOW { color:var(--low); } .INFO { color:var(--info); }
+  details { background:var(--card); border:1px solid var(--line); border-radius:10px; margin:8px 0; }
+  summary { cursor:pointer; padding:12px 16px; display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; }
+  summary .id { font-family: ui-monospace, Consolas, monospace; font-size:13px; color:var(--muted); }
+  .body { padding: 0 16px 14px; border-top:1px solid var(--line); }
+  pre { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px 12px;
+        overflow-x:auto; font: 12.5px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
+  table { width:100%; border-collapse: collapse; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  th, td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--line); font-size:13.5px; vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  td code { font-size:12.5px; word-break: break-all; }
+  .ok { color: var(--ok); font-weight:600; }
+  footer { margin-top:48px; font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>NetPosture report</h1>
+  <div class="muted">Snapshot <b>{{ result.snapshot_name }}</b> · {{ result.devices|length }} devices ·
+    policy {{ result.policy_path or "none" }} · generated {{ generated }}</div>
+
+  <div class="cards">
+    <div class="card"><div class="muted">Risk score</div><div class="n">{{ score }}<span class="muted" style="font-size:15px">/100</span></div>
+      {% if diff %}<div class="muted">was {{ before_score }}</div>{% endif %}</div>
+    {% for sev, n in counts.items() %}
+    <div class="card"><div class="sev {{ sev.name }}">{{ sev.name }}</div><div class="n">{{ n }}</div></div>
+    {% endfor %}
+  </div>
+
+  {% macro finding_list(findings) %}
+    {% if not findings %}<p class="ok">None.</p>{% endif %}
+    {% for f in findings %}
+    <details {% if f.severity >= Severity.HIGH %}open{% endif %}>
+      <summary><span class="sev {{ f.severity.name }}">{{ f.severity.name }}</span>
+        <span class="id">{{ f.check_id }}</span><b>{{ f.title }}</b>
+        <span class="muted">{{ f.device or "network" }}{% if f.location %} · {{ f.location }}{% endif %}</span></summary>
+      <div class="body">
+        <p><b>Why it matters.</b> {{ f.explanation }}</p>
+        {% if f.ai_explanation %}<p><b>AI explanation.</b> {{ f.ai_explanation }}</p>{% endif %}
+        <p><b>Evidence</b></p><pre>{{ f.evidence }}</pre>
+        <p><b>Fix</b></p><pre>{{ f.fix }}</pre>
+      </div>
+    </details>
+    {% endfor %}
+  {% endmacro %}
+
+  {% if diff %}
+    <h2>New findings introduced by this change ({{ diff.new|length }})</h2>
+    {{ finding_list(diff.new) }}
+    <h2>Findings resolved by this change ({{ diff.resolved|length }})</h2>
+    {{ finding_list(diff.resolved) }}
+    <h2>Reachability changes ({{ diff.flow_changes|length }})</h2>
+    {% if diff.flow_changes %}
+    <table><tr><th>Flow</th><th>Before</th><th>After</th></tr>
+      {% for c in diff.flow_changes %}<tr><td><code>{{ c.flow }}</code></td><td>{{ c.before }}</td><td>{{ c.after }}</td></tr>{% endfor %}
+    </table>
+    {% else %}<p class="ok">No packet is treated differently.</p>{% endif %}
+    <h2>All findings in the proposed snapshot ({{ result.findings|length }})</h2>
+  {% else %}
+    <h2>Findings ({{ result.findings|length }})</h2>
+  {% endif %}
+  {{ finding_list(result.findings) }}
+
+  <footer class="muted">NetPosture {{ version }} · Batfish-based pre-deployment analysis. Hardening rules are
+    inspired by the CIS Cisco IOS Benchmark and are not a certified implementation.</footer>
+</main>
+</body>
+</html>

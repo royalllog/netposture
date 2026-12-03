@@ -26,6 +26,7 @@ class Finding:
     evidence: str          # config lines or a Batfish trace that proves it
     explanation: str       # why it matters, in plain English
     fix: str               # what to change
+    ai_explanation: str | None = None  # optional LLM text (only with --explain)
 
     def key(self) -> tuple[str, str, str, str]:
         """Identity used to match the same finding across two scans (for `diff`)."""
