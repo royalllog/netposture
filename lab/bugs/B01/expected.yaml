@@ -1,0 +1,8 @@
+id: B01
+title: "Edge ACL line shadowed by an earlier broader permit"
+changed_files: [EDGE.cfg]
+expected_checks: [ACL-01]   # detected if ANY of these fires
+story: >
+  The security team asked to block an attacking IP (198.51.100.66) from the website. The
+  admin added a deny line, but below the line that already permits everyone on 443, so the
+  deny can never match and the attacker is still allowed.

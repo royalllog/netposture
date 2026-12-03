@@ -1,0 +1,6 @@
+id: B12
+title: "Telnet enabled on VTY lines"
+changed_files: [HQ-ASW.cfg]
+expected_checks: [HRD-01]   # detected if ANY of these fires
+story: >
+  'transport input all' allows Telnet, which sends usernames and passwords in clear text.

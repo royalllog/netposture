@@ -1,0 +1,7 @@
+id: B11
+title: "Guest can reach the management subnet"
+changed_files: [HQ-DSW.cfg]
+expected_checks: [SEG-01, EXP-02]   # detected if ANY of these fires
+story: >
+  To let guest access points talk to a Wi-Fi controller, the whole guest subnet was
+  permitted to the whole admin/management subnet instead of one host and port.

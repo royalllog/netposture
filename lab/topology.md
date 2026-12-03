@@ -104,9 +104,10 @@ Native VLAN on every trunk is **999** (an unused VLAN), not VLAN 1.
 - EDGE has `ip route 0.0.0.0 0.0.0.0 203.0.113.1` and `default-information originate` in OSPF,
   so every router learns the default route.
 - ISP has **no** routes to 10.0.0.0/8. Like the real internet, it can only reach our public IPs.
-- ISP has `ip route 203.0.113.5 255.255.255.255 203.0.113.2`, which sends traffic for the web server's public
-  address to EDGE. Without it, the ISP treats .5 as a host directly on the /29 link, and Batfish never
-  sends the packet to EDGE (a real router would answer ARP for its NAT address, but Batfish doesn't model that).
+- ISP has `ip route 203.0.113.4 255.255.255.252 203.0.113.2`. This routes our public NAT range
+  (203.0.113.4–.7, which includes the web server's .5) to EDGE, the way a real ISP routes a customer's block.
+  Without it, the ISP treats .5 as a host directly on the /29 link, and Batfish never sends the packet to
+  EDGE (a real router would answer ARP for its NAT address, but Batfish doesn't model that).
 
 ## 5. Security policy (the intent `policy.yaml` will describe)
 

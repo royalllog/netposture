@@ -1,0 +1,7 @@
+id: B08
+title: "Interface references an ACL that does not exist"
+changed_files: [EDGE.cfg]
+expected_checks: [HLT-02]   # detected if ANY of these fires
+story: >
+  A typo (OUTSIDE-INN) on the internet-facing interface. On Cisco IOS an access-group that
+  points to a missing ACL filters nothing, so the internet edge silently becomes wide open.

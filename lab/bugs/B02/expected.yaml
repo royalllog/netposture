@@ -1,0 +1,8 @@
+id: B02
+title: "'permit ip any any' added to the guest ACL"
+changed_files: [HQ-DSW.cfg]
+expected_checks: [ACL-02, SEG-01]   # detected if ANY of these fires
+story: >
+  A 'temporary' troubleshooting line was added to the top of GUEST-IN and never removed. It
+  matches everything, so the guest isolation below it is dead and guests reach every
+  internal zone.

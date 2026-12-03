@@ -1,0 +1,8 @@
+id: B06
+title: "Wrong static route blackholes the servers subnet"
+changed_files: [CORE.cfg]
+expected_checks: [RTE-04, SEG-02]   # detected if ANY of these fires
+story: >
+  An admin meant to add a discard route for a retired subnet 10.10.150.0/24 but typed
+  10.10.50.0/24. A static route (distance 1) beats OSPF (110), so CORE throws away all
+  branch and DMZ traffic to the servers, including the finance DB.

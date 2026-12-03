@@ -1,0 +1,7 @@
+id: B03
+title: "OSPF area mismatch on the BR1 WAN link"
+changed_files: [BR1.cfg]
+expected_checks: [RTE-01]   # detected if ANY of these fires
+story: >
+  BR1's WAN link was put in area 0 while CORE's side is in area 1. OSPF neighbours must
+  agree on the area, so the adjacency never forms and branch 1 is cut off.

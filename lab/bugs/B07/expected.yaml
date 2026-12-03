@@ -1,0 +1,7 @@
+id: B07
+title: "Duplicate IP address (copy-paste of BR1's loopback)"
+changed_files: [BR2.cfg]
+expected_checks: [HLT-03]   # detected if ANY of these fires
+story: >
+  BR2's config was copied from BR1 and the loopback address was not changed, so two routers
+  now own 10.255.255.4.

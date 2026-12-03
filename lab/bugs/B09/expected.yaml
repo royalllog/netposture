@@ -1,0 +1,8 @@
+id: B09
+title: "Static NAT exposes the finance DB to the internet"
+changed_files: [EDGE.cfg]
+expected_checks: [EXP-03, EXP-01, SEG-01]   # detected if ANY of these fires
+story: >
+  A vendor asked for remote access to the finance database, so the admin published it with
+  static NAT and opened port 1433 on the edge ACL. The finance DB is now reachable from the
+  whole internet.

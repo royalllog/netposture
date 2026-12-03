@@ -1,0 +1,7 @@
+id: B15
+title: "HTTP server enabled and no remote logging"
+changed_files: [EDGE.cfg]
+expected_checks: [HRD-08, HRD-09]   # detected if ANY of these fires
+story: >
+  The web management server was turned on (an extra attack surface) and the syslog
+  destination was removed, so nobody would see an attack in the logs.

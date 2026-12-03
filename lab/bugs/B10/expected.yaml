@@ -1,0 +1,7 @@
+id: B10
+title: "Guest ACL applied in the wrong direction"
+changed_files: [HQ-DSW.cfg]
+expected_checks: [ACL-03, SEG-01]   # detected if ANY of these fires
+story: >
+  GUEST-IN was applied 'out' instead of 'in' on the guest gateway. Outbound it filters
+  traffic going *to* guests, so guests can now start connections to every internal zone.

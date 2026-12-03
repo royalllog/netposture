@@ -1,0 +1,7 @@
+id: B13
+title: "enable password instead of enable secret, no password encryption"
+changed_files: [BR1.cfg]
+expected_checks: [HRD-02, HRD-03]   # detected if ANY of these fires
+story: >
+  The enable password is stored in plain text (or weak type 7) instead of a hashed 'enable
+  secret', and password encryption is off.

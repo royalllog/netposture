@@ -1,93 +1,78 @@
-"""Command-line entry point: ``netposture scan <snapshot-folder>``."""
+"""Command-line entry point.
+
+    netposture scan lab/baseline                 # scan a snapshot (policy.yaml found automatically)
+    netposture scan lab/bugs/B03                 # scan a seeded bug (baseline + the bug's change)
+    netposture diff --current lab/baseline --proposed lab/proposed
+"""
 
 import os
+import tempfile
 from pathlib import Path
 
 import typer
+from pydantic import ValidationError
 from rich.console import Console
-from rich.table import Table
 
-from netposture.snapshot import (
-    FileParseStatus,
-    InitIssue,
-    SnapshotError,
-    connect,
-    get_init_issues,
-    get_parse_status,
-    load_snapshot,
-)
+from netposture.bugs import build_bug_snapshot, is_bug_folder
+from netposture.models import Severity
+from netposture.policy import Policy, find_policy, load_policy
+from netposture.report.console import print_scan
+from netposture.scanner import ScanResult, scan_snapshot
+from netposture.scoring import should_fail
+from netposture.snapshot import SnapshotError, connect
 
-app = typer.Typer(help="NetPosture: pre-deployment security checks for Cisco configs.")
+app = typer.Typer(help="NetPosture: pre-deployment security checks for Cisco configs.", add_completion=False)
 console = Console()
+
+DEFAULT_BASELINE = Path("lab/baseline")
+FAIL_LEVELS = {"critical": Severity.CRITICAL, "high": Severity.HIGH, "medium": Severity.MEDIUM,
+               "low": Severity.LOW, "none": None}
+
+HostOption = typer.Option(os.environ.get("BATFISH_HOST", "localhost"), help="Batfish host (env: BATFISH_HOST).")
+PolicyOption = typer.Option(None, help="Security intent file. Default: policy.yaml next to or above the snapshot.")
+FailOption = typer.Option("high", help="Exit with code 1 if any finding is at or above: critical/high/medium/low/none.")
 
 
 @app.callback()
 def main() -> None:
     """NetPosture: pre-deployment security checks for Cisco configs."""
-    # An empty callback makes Typer treat `scan` as a sub-command
-    # (`netposture scan ...`) even while it is the only command.
 
 
 @app.command()
 def scan(
-    snapshot_dir: Path = typer.Argument(..., help="Folder containing a 'configs' sub-folder."),
-    host: str = typer.Option(
-        os.environ.get("BATFISH_HOST", "localhost"), help="Batfish host (env: BATFISH_HOST)."
-    ),
+    snapshot_dir: Path = typer.Argument(..., help="Folder with a 'configs' sub-folder, or a lab/bugs/<id> folder."),
+    policy: Path | None = PolicyOption,
+    host: str = HostOption,
+    fail_on: str = FailOption,
+    details: bool = typer.Option(False, help="Show why/evidence/fix for every finding, not just HIGH+."),
 ) -> None:
-    """Load a snapshot into Batfish and report any parse problems (HLT-01)."""
+    """Scan one snapshot and report findings."""
     try:
-        bf = connect(host)
-        with console.status(f"Loading {snapshot_dir} into Batfish..."):
-            name = load_snapshot(bf, snapshot_dir)
-            statuses = get_parse_status(bf)
-            issues = get_init_issues(bf)
-    except SnapshotError as exc:
+        result = _run_scan(snapshot_dir, policy, host)
+    except (SnapshotError, ValidationError, FileNotFoundError) as exc:
         console.print(f"[bold red]Error:[/] {exc}")
         raise typer.Exit(code=2)
-
-    console.print(f"Loaded snapshot [bold]{name}[/] ({len(statuses)} files)\n")
-    console.print(_parse_status_table(statuses))
-    if issues:
-        console.print(_issues_table(issues))
-    _print_summary(statuses, issues)
+    print_scan(console, result, details=details)
+    raise typer.Exit(code=1 if should_fail(result.findings, _fail_level(fail_on)) else 0)
 
 
-def _parse_status_table(statuses: list[FileParseStatus]) -> Table:
-    """Build a table with one row per config file."""
-    table = Table(title="File parse status")
-    table.add_column("File")
-    table.add_column("Device(s)")
-    table.add_column("Status")
-    for s in statuses:
-        colour = "green" if s.ok else "yellow" if "PARTIAL" in s.status else "red"
-        table.add_row(s.file, ", ".join(s.devices), f"[{colour}]{s.status}[/]")
-    return table
+def _run_scan(snapshot_dir: Path, policy_path: Path | None, host: str, name: str | None = None) -> ScanResult:
+    """Resolve the policy, handle bug folders, then scan."""
+    policy_path = policy_path or find_policy(snapshot_dir) or find_policy(snapshot_dir.parent)
+    policy: Policy | None = load_policy(policy_path) if policy_path else None
+    bf = connect(host)
+    if is_bug_folder(snapshot_dir):
+        with tempfile.TemporaryDirectory() as tmp:
+            built = build_bug_snapshot(snapshot_dir, DEFAULT_BASELINE, Path(tmp) / snapshot_dir.name)
+            return scan_snapshot(bf, built, policy, policy_path, name or f"bug-{snapshot_dir.name}")
+    return scan_snapshot(bf, snapshot_dir, policy, policy_path, name)
 
 
-def _issues_table(issues: list[InitIssue]) -> Table:
-    """Build a table with one row per unparsed line / conversion problem."""
-    table = Table(title="Parse and conversion issues (HLT-01)")
-    table.add_column("File")
-    table.add_column("Line", justify="right")
-    table.add_column("Config text")
-    table.add_column("Type")
-    table.add_column("Details")
-    for i in issues:
-        table.add_row(i.file or "-", i.line or "-", i.text or "-", i.issue_type, i.details)
-    return table
-
-
-def _print_summary(statuses: list[FileParseStatus], issues: list[InitIssue]) -> None:
-    """Print a one-line verdict."""
-    not_ok = [s for s in statuses if not s.ok]
-    if not not_ok and not issues:
-        console.print("[bold green]All files parsed cleanly.[/]")
-    else:
-        console.print(
-            f"[bold yellow]{len(not_ok)} of {len(statuses)} files not fully parsed, "
-            f"{len(issues)} issue(s).[/] Check whether any ignored line matters for security."
-        )
+def _fail_level(value: str) -> Severity | None:
+    try:
+        return FAIL_LEVELS[value.lower()]
+    except KeyError:
+        raise typer.BadParameter(f"--fail-on must be one of {', '.join(FAIL_LEVELS)}")
 
 
 if __name__ == "__main__":

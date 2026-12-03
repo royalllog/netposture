@@ -1,0 +1,7 @@
+id: B05
+title: "passive-interface on a transit link"
+changed_files: [CORE.cfg]
+expected_checks: [RTE-01, RTE-02]   # detected if ANY of these fires
+story: >
+  Serial0/0/0 (the WAN link to BR1) was made passive. A passive interface sends no hellos,
+  so CORE and BR1 never become neighbours.

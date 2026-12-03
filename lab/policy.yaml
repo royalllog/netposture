@@ -1,0 +1,33 @@
+# Security intent for the lab network: who must and must not reach what.
+# NetPosture checks the configs against this file (checks SEG-01, SEG-02, EXP-01, EXP-02).
+
+zones:
+  admin:    ["10.10.10.0/24"]
+  finance:  ["10.10.20.0/24"]
+  staff:    ["10.10.30.0/24", "10.20.30.0/24", "10.30.30.0/24"]
+  guest:    ["10.10.40.0/24", "10.20.40.0/24", "10.30.40.0/24"]
+  servers:  ["10.10.50.0/24"]
+  dmz:      ["172.16.1.0/24"]
+  # "internet" lives outside our network. Traffic from it is simulated as starting on the
+  # ISP router, with source addresses from the range below.
+  internet: { subnets: ["198.51.100.0/24"], external: true, start_location: "isp" }
+
+# Zones that are allowed to be published to the internet (via static NAT).
+public_zones: [dmz]
+
+must_not_reach:
+  - { from: guest,    to: [admin, finance, servers, staff] }
+  - { from: staff,    to: [finance] }
+  - { from: internet, to: [admin, finance, staff, servers, guest] }
+
+must_reach:
+  - { from: finance,  to: servers,     ports: [443, 1433] }
+  - { from: staff,    to: servers,     ports: [445] }
+  - { from: internet, to: dmz,         ports: [80, 443] }
+  - { from: admin,    to: all_devices, ports: [22] }
+
+management:
+  allowed_from: admin
+  protocols: [ssh]
+  # Zones that must never reach a management service (SSH, Telnet, SNMP, HTTP) on a device.
+  untrusted: [internet, guest]

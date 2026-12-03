@@ -1,0 +1,7 @@
+id: B14
+title: "SNMP community 'public'"
+changed_files: [CORE.cfg]
+expected_checks: [HRD-04]   # detected if ANY of these fires
+story: >
+  'public' is the first community string every scanner tries. It leaks the full device
+  configuration state (interfaces, routes, ARP) to anyone who can reach UDP 161.

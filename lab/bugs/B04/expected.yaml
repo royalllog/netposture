@@ -1,0 +1,7 @@
+id: B04
+title: "OSPF hello/dead timer mismatch on the BR2 WAN link"
+changed_files: [BR2.cfg]
+expected_checks: [RTE-01]   # detected if ANY of these fires
+story: >
+  Someone tuned the hello timer on BR2 only (5s, dead 20s) while CORE uses the default
+  10s/40s. Timers must match, so the adjacency never forms.
