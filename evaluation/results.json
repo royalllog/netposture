@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-03",
+  "date": "2026-12-04",
   "netposture_version": "0.1.0",
   "pybatfish_version": "2026.09.17.3748",
   "python": "3.13.2",
@@ -10,8 +10,8 @@
   "fully_matched": 14,
   "baseline_false_positives_high_critical": 0,
   "baseline_summary": "0 CRITICAL, 0 HIGH, 0 MEDIUM, 0 LOW, 5 INFO",
-  "baseline_scan_seconds": 11.5,
-  "avg_scan_seconds": 11.3,
+  "baseline_scan_seconds": 12.1,
+  "avg_scan_seconds": 12.2,
   "results": [
     {
       "id": "B01",
@@ -29,7 +29,7 @@
       "detected": true,
       "top_severity": "HIGH",
       "risk_score": 11,
-      "scan_seconds": 11.8
+      "scan_seconds": 13.1
     },
     {
       "id": "B02",
@@ -50,7 +50,7 @@
       "detected": true,
       "top_severity": "HIGH",
       "risk_score": 64,
-      "scan_seconds": 11.3
+      "scan_seconds": 13.1
     },
     {
       "id": "B03",
@@ -68,7 +68,7 @@
       "detected": true,
       "top_severity": "HIGH",
       "risk_score": 20,
-      "scan_seconds": 10.3
+      "scan_seconds": 11.0
     },
     {
       "id": "B04",
@@ -86,7 +86,7 @@
       "detected": true,
       "top_severity": "HIGH",
       "risk_score": 20,
-      "scan_seconds": 10.2
+      "scan_seconds": 11.3
     },
     {
       "id": "B05",
@@ -107,7 +107,7 @@
       "detected": true,
       "top_severity": "HIGH",
       "risk_score": 30,
-      "scan_seconds": 10.4
+      "scan_seconds": 11.1
     },
     {
       "id": "B06",
@@ -127,7 +127,7 @@
       "detected": true,
       "top_severity": "HIGH",
       "risk_score": 30,
-      "scan_seconds": 11.8
+      "scan_seconds": 12.3
     },
     {
       "id": "B07",
@@ -144,7 +144,7 @@
       "detected": true,
       "top_severity": "HIGH",
       "risk_score": 10,
-      "scan_seconds": 11.4
+      "scan_seconds": 13.6
     },
     {
       "id": "B08",
@@ -162,7 +162,7 @@
       "detected": true,
       "top_severity": "HIGH",
       "risk_score": 11,
-      "scan_seconds": 11.2
+      "scan_seconds": 12.8
     },
     {
       "id": "B09",
@@ -185,7 +185,7 @@
       "detected": true,
       "top_severity": "CRITICAL",
       "risk_score": 60,
-      "scan_seconds": 11.3
+      "scan_seconds": 12.3
     },
     {
       "id": "B10",
@@ -205,7 +205,7 @@
       "detected": true,
       "top_severity": "HIGH",
       "risk_score": 50,
-      "scan_seconds": 11.2
+      "scan_seconds": 12.0
     },
     {
       "id": "B11",
@@ -223,7 +223,7 @@
       "detected": true,
       "top_severity": "HIGH",
       "risk_score": 10,
-      "scan_seconds": 11.5
+      "scan_seconds": 12.3
     },
     {
       "id": "B12",
@@ -260,7 +260,7 @@
       "detected": true,
       "top_severity": "HIGH",
       "risk_score": 14,
-      "scan_seconds": 11.3
+      "scan_seconds": 12.3
     },
     {
       "id": "B14",
@@ -277,7 +277,7 @@
       "detected": true,
       "top_severity": "CRITICAL",
       "risk_score": 25,
-      "scan_seconds": 12.6
+      "scan_seconds": 12.3
     },
     {
       "id": "B15",
@@ -298,7 +298,7 @@
       "detected": true,
       "top_severity": "HIGH",
       "risk_score": 18,
-      "scan_seconds": 11.9
+      "scan_seconds": 12.5
     }
   ]
 }

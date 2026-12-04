@@ -16,7 +16,9 @@ NetPosture takes a folder of Cisco IOS configs and, **before they are deployed**
 5. finds **internet and guest exposure**;
 6. compares a **current vs proposed** config and reports what the change would break or open;
 7. writes a severity-scored report (console, JSON, HTML, Markdown) with plain-English explanations and fixes;
-8. runs in **GitHub Actions** on every config change and blocks risky pull requests.
+8. runs in **GitHub Actions** on every config change and blocks risky pull requests;
+9. has a **web interface**: upload a changed config and see on a network map which device breaks and
+   which traffic path opens.
 
 ## Results
 
@@ -43,6 +45,7 @@ flowchart LR
     CHK --> F["Findings<br/>severity + evidence + fix"]
     F --> OUT["Console · JSON · HTML · Markdown<br/>risk score 0-100 · exit code"]
     OUT --> CI["GitHub Actions<br/>blocks the PR on HIGH/CRITICAL"]
+    F --> UI["Web interface (Streamlit)<br/>network map · highlighted configs"]
 ```
 
 Batfish parses the configs into a vendor-neutral model, simulates the routing protocols to build each
@@ -111,6 +114,31 @@ Output: risk score **0 → 60**, two CRITICAL findings (internet can reach the s
 NAT that caused it, and the exact new flow Batfish found (`internet → 203.0.113.6:1433`: DENIED → DELIVERED).
 Exit code 1.
 
+### The web interface
+
+```powershell
+pip install -e ".[ui]"
+```
+```powershell
+netposture ui
+```
+
+This opens http://localhost:8501. Pick a seeded bug, or upload a changed config file. Each uploaded
+file replaces the lab device with the same `hostname`. Then press **Check this change**. The page shows:
+
+- **progress**: each step of the analysis as it runs;
+- **verdict and risk score**: safe to deploy or not, and before → after;
+- **network map**: drawn automatically from Batfish's `layer3Edges`. Each device is coloured by its
+  worst new problem, zones hang off their gateways, and dashed arrows show traffic the change
+  **opens** (red) or **breaks** (orange);
+- **problems with fixes**: why each one matters, the proof, and what to change;
+- **inside a device**: the config with problem lines in red and your changed lines in green, plus a diff;
+- **traffic that changed**: example packets whose fate changed, with the full Batfish path.
+
+It runs the same diff as `netposture diff`, so the CLI, CI and the web page always agree.
+Code: [netposture/app.py](netposture/app.py) (Streamlit), [netposture/topology.py](netposture/topology.py)
+(map), [netposture/changes.py](netposture/changes.py) (uploads and line highlighting).
+
 ### Options
 
 | Option | Meaning |
@@ -172,7 +200,8 @@ in [lab/bugs/](lab/bugs/), each with the changed config and an `expected.yaml` e
 
 ```
 netposture/
-  cli.py            `netposture scan` / `netposture diff`
+  cli.py            `netposture scan` / `diff` / `ui`
+  app.py            web interface (Streamlit); topology.py: network map; changes.py: uploads
   scanner.py        load snapshot -> gather facts -> run checks -> sorted findings
   snapshot.py       Batfish connection, snapshot upload, parse status
   facts.py          shared Batfish facts (interfaces, gateways, routing devices, NAT)
@@ -187,7 +216,7 @@ evaluation/         benchmark script and measured results
 tests/              unit tests (no Batfish) + integration tests (skip if Batfish is down)
 ```
 
-Run the tests: `pytest` (61 tests; the integration ones need `docker compose up -d`).
+Run the tests: `pytest` (71 tests; the integration ones need `docker compose up -d`).
 
 ## Known limitations
 

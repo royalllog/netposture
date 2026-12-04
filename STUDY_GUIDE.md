@@ -36,9 +36,10 @@ able to explain every module, every check and every design decision without note
 | 12 | `netposture/checks/diff.py` | Current vs proposed. |
 | 13 | `netposture/report/*`, `cli.py` | Output formats and the command line. |
 | 14 | `netposture/explain.py` | Optional LLM + redaction. |
-| 15 | `.github/workflows/netposture.yml` | CI. |
-| 16 | `evaluation/run_benchmark.py`, `results.md` | How the numbers were measured. |
-| 17 | `tests/` | What is tested and how. |
+| 15 | `netposture/changes.py`, `topology.py`, `app.py` | The web interface: upload a change, see it on a map (section 3.1). |
+| 16 | `.github/workflows/netposture.yml` | CI. |
+| 17 | `evaluation/run_benchmark.py`, `results.md` | How the numbers were measured. |
+| 18 | `tests/` | What is tested and how. |
 
 ---
 
@@ -68,6 +69,38 @@ python evaluation/run_benchmark.py
 
 Try breaking things yourself. Edit a copy of a config, scan it, and predict the finding *before*
 you look. If your prediction is wrong, find out why. That's the fastest way to learn it.
+
+### 3.1 The web interface (easiest way to see what's happening)
+
+```powershell
+pip install -e ".[ui]"
+```
+```powershell
+netposture ui
+```
+
+Open http://localhost:8501. On the left, pick a seeded bug or upload a changed config file (copy one
+from `lab/baseline/configs`, edit it, upload it). Press **Check this change**.
+
+What each part of the page is, and where it comes from:
+
+| On the page | Where it comes from |
+|---|---|
+| Steps 1/10 ... 10/10 | `scan_snapshot(on_step=...)`: the scanner reports each stage as it starts |
+| Verdict and risk score | the normal `diff`: `should_fail(diff.new)` and `risk_score()` |
+| Network map | `topology.py`: Batfish `layer3Edges` gives the cables; zones hang off their gateway (`zone_sites`) |
+| Device colours | worst *new* finding per device (`device_severity`) |
+| Red / orange arrows | `differentialReachability` flows, grouped by where they start and end (`flow_arrows`) |
+| Problems with fixes | each new `Finding`: explanation, evidence, fix |
+| Red / green config lines | `problem_lines` (lines quoted in evidence) and `added_lines` (lines you changed) |
+
+How an upload works (`changes.py`): one router config can't be checked alone, because what it does
+depends on its neighbours. So the app copies the whole healthy lab, swaps in your file (matched by its
+`hostname` line, not its file name), and runs the same diff as `netposture diff`. The web page is only
+a new face; the checks are exactly the ones the CLI and CI use.
+
+Streamlit re-runs the whole `app.py` script after every click. So the slow analysis result is kept in
+`st.session_state` and only recomputed when you press the button.
 
 ---
 
@@ -218,6 +251,14 @@ parse problems are reported first and SEG-00 flags zones with no gateway.
 **How does the risk score work?** CRITICAL 25, HIGH 10, MEDIUM 4, LOW 1, capped at 100. It's simple
 and explainable; the exit code (fail on HIGH+) is what CI actually uses.
 
+**Why a web interface if there's already a CLI and CI?** Different users. CI blocks bad changes
+automatically; the CLI is for engineers; the web page lets someone *see* the effect of a change (which
+device, which path opened) without reading traces. It reuses the same diff, so there's one source of truth.
+
+**How is the map drawn?** Nothing is hand-drawn. Batfish's `layer3Edges` lists which interfaces share a
+subnet, so the cables come from the configs. A breadth-first search from the ISP puts the internet on
+the left. Graphviz does the layout.
+
 **What would you add next?** BGP checks, Juniper/Arista configs (Batfish supports them), an MCP
 server exposing `scan`/`diff` as tools, and suppressions for accepted risks.
 
@@ -233,7 +274,9 @@ redaction of secrets, SNMP communities and public IPs. It's off by default, and 
 - [ ] **Open the demo pull request.** The branch `demo/b09-expose-finance-db` is pushed. Open a PR from it
       on GitHub and watch the NetPosture check fail with the report in the job summary. Screenshot it.
 - [ ] **Screenshots for the README:** console scan, HTML report, the failed PR check.
-- [ ] **A 2–3 minute demo video:** show the clean scan, then the diff (0 → 60), then the blocked PR.
+- [ ] **A 2–3 minute demo video:** show the web interface (pick B09: the map turns red and an arrow
+      goes from the internet to the servers), then the CLI diff (0 → 60), then the blocked PR.
+- [ ] **Screenshot of the web interface** for the README.
 - [ ] **Optional:** get a free Gemini or Groq key and try `--explain`.
 
 ## 9. Resume bullets (real measured numbers)
@@ -242,7 +285,8 @@ redaction of secrets, SNMP communities and public IPs. It's off by default, and 
 - Built a pre-deployment verification tool that models Cisco network forwarding with Batfish to validate
   segmentation intent, audit firewall/ACL rules and detect internet exposure before changes go live.
 - Implemented 32 checks, including 15 CIS-inspired device hardening rules and a current-vs-proposed diff
-  that reports newly introduced risks and changed traffic flows.
+  that reports newly introduced risks and changed traffic flows, with a Streamlit web interface that maps
+  each change onto an auto-generated network topology.
 - Detected 15 of 15 seeded misconfigurations across a 9-device (5-router) enterprise topology with 0
   high-severity false positives; integrated into GitHub Actions to block risky config changes in pull requests.
 

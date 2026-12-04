@@ -21,6 +21,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest"]
+ui = ["streamlit>=1.40"]   # web interface: netposture ui
 
 [project.scripts]
 # Creates the `netposture` command, which runs the `app` object in netposture/cli.py

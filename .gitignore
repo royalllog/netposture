@@ -27,3 +27,6 @@ Thumbs.db
 
 # Packet Tracer saves the binary .pkt next to configs sometimes; keep them out unless intended
 *.pkt.bak
+
+# Local Claude Code / preview settings
+.claude/

@@ -26,3 +26,5 @@ Read `PLAN.md` for the full project plan. These rules come from its Section 0.
   Batfish; they are meant to be pasted into Cisco Packet Tracer 9.0.
 - Tests use a frozen copy of the lab in `tests/fixtures/lab_baseline` (keep it in sync on purpose).
 - Benchmark: `python evaluation/run_benchmark.py` rewrites `evaluation/results.md`.
+- Web interface: `pip install -e ".[ui]"` then `netposture ui` (Streamlit, http://localhost:8501).
+  Added Dec 2026 at the owner's request; explained in STUDY_GUIDE.md section 3.1.

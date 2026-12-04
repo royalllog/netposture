@@ -13,7 +13,7 @@ from pybatfish.client.session import Session
 
 from netposture.models import Finding
 from netposture.policy import Policy
-from netposture.scanner import ScanResult, scan_snapshot
+from netposture.scanner import ScanResult, StepCallback, scan_snapshot
 
 CURRENT, PROPOSED = "current", "proposed"
 
@@ -26,6 +26,11 @@ class FlowChange:
     before: str     # disposition in the current network, e.g. DENIED_IN / NO_ROUTE
     after: str      # disposition in the proposed network, e.g. DELIVERED_TO_SUBNET
     trace: str      # how it travels in the proposed network
+    src_node: str = ""   # where the packet enters the network
+    src_ip: str = ""
+    dst_ip: str = ""
+    dst_port: str = ""
+    protocol: str = ""
 
 
 @dataclass
@@ -58,20 +63,39 @@ def reachability_changes(bf: Session, max_flows: int = 25) -> list[FlowChange]:
     changes = []
     for _, row in frame.head(max_flows).iterrows():
         after_traces, before_traces = row["Snapshot_Traces"], row["Reference_Traces"]
+        flow = row["Flow"]
         changes.append(FlowChange(
-            flow=str(row["Flow"]),
+            flow=str(flow),
             before=str(before_traces[0].disposition) if len(before_traces) else "?",
             after=str(after_traces[0].disposition) if len(after_traces) else "?",
             trace=str(after_traces[0]) if len(after_traces) else "",
+            src_node=str(flow.ingressNode or ""),
+            src_ip=str(flow.srcIp),
+            dst_ip=str(flow.dstIp),
+            dst_port=str(flow.dstPort or ""),
+            protocol=str(flow.ipProtocol or ""),
         ))
     return changes
 
 
 def diff_snapshots(
-    bf: Session, current_dir: Path, proposed_dir: Path, policy: Policy | None, policy_path: Path | None
+    bf: Session,
+    current_dir: Path,
+    proposed_dir: Path,
+    policy: Policy | None,
+    policy_path: Path | None,
+    on_step: StepCallback | None = None,
 ) -> DiffResult:
-    """Scan both snapshots, then compare findings and reachability."""
-    current = scan_snapshot(bf, current_dir, policy, policy_path, name=CURRENT)
-    proposed = scan_snapshot(bf, proposed_dir, policy, policy_path, name=PROPOSED)
+    """Scan both snapshots, then compare findings and reachability.
+
+    `on_step` (optional) is called with a short message as each stage starts, so a
+    user interface can show progress.
+    """
+    step = on_step or (lambda _message: None)
+    current = scan_snapshot(bf, current_dir, policy, policy_path, name=CURRENT,
+                            on_step=lambda m: step(f"Network today: {m}"))
+    proposed = scan_snapshot(bf, proposed_dir, policy, policy_path, name=PROPOSED,
+                             on_step=lambda m: step(f"Proposed network: {m}"))
+    step("Comparing findings and searching for traffic that changed")
     new, resolved = compare_findings(current.findings, proposed.findings)
     return DiffResult(current, proposed, new, resolved, reachability_changes(bf))

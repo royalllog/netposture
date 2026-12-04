@@ -3,11 +3,14 @@
     netposture scan lab/baseline                       # policy.yaml is found automatically
     netposture scan lab/bugs/B09 --html report.html    # a seeded bug (baseline + its change)
     netposture diff --current lab/baseline --proposed lab/proposed
+    netposture ui                                      # web interface (needs: pip install -e ".[ui]")
 
 Exit codes: 0 = OK, 1 = findings at/above --fail-on (CI should block), 2 = error.
 """
 
 import os
+import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -101,6 +104,20 @@ def diff(
     _write(html_out, lambda: render_html(result.proposed, result))
     _write(markdown_out, lambda: diff_markdown(result))
     raise typer.Exit(code=1 if should_fail(result.new, threshold) else 0)
+
+
+@app.command()
+def ui(port: int = typer.Option(8501, help="Port for the web page.")) -> None:
+    """Open the web interface: upload a config change and see its effect on a network map."""
+    try:
+        import streamlit  # noqa: F401  (only checking that it is installed)
+    except ImportError:
+        console.print('[bold red]Error:[/] the web interface needs Streamlit: pip install -e ".[ui]"')
+        raise typer.Exit(code=2)
+    app_file = Path(__file__).with_name("app.py")
+    console.print(f"Starting the web interface on http://localhost:{port}  (Ctrl+C to stop)")
+    command = [sys.executable, "-m", "streamlit", "run", str(app_file), "--server.port", str(port)]
+    raise typer.Exit(code=subprocess.call(command))
 
 
 def _resolve_policy(snapshot_dir: Path, policy_path: Path | None) -> tuple[Policy | None, Path | None]:
